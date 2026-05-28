@@ -7,6 +7,10 @@ const buildName = `${process.env.GITHUB_SHA?.slice(0, 7)}-${
   process.env.GITHUB_RUN_NUMBER
 }-${process.env.GITHUB_RUN_ATTEMPT}`;
 
+const isSlowPoke =
+  process.env.SLOW_POKE === "1" ||
+  process.env.npm_lifecycle_event === "test:slowPoke";
+
 /**
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
@@ -20,13 +24,13 @@ export default defineConfig({
   timeout: 60_000,
   testDir: "./tests",
   /* Run tests in files in parallel */
-  fullyParallel: true,
+  fullyParallel: isSlowPoke ? false : true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
   /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
+  workers: process.env.CI || isSlowPoke ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: process.env.CI
     ? [
@@ -45,6 +49,11 @@ export default defineConfig({
     : [["html", { open: "never" }]],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
+    ...(isSlowPoke && {
+      headless: false,
+      channel: "chrome",
+      launchOptions: { slowMo: 750 },
+    }),
     /* Base URL to use in actions like `await page.goto('/')`. */
     baseURL: "https://demo.vercel.store/",
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */

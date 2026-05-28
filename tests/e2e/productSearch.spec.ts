@@ -7,13 +7,16 @@ test.describe("product search", () => {
     });
 
     await test.step("search for product", async () => {
+      const searchResponsePromise = searchPage.page.waitForResponse(
+        (response) =>
+          response.url().includes("/search?q=Acme+Circles+T-Shirt") &&
+          response.ok()
+      );
+
       await homePage.navBar.searchInput.fill("Acme Circles T-Shirt");
       await homePage.navBar.searchInput.press("Enter");
 
-      const searchResponse = searchPage.page.waitForResponse(
-        /.*[\/search?q=acme+Circles+T\-Shirt&rsc=].*/
-      );
-      expect((await searchResponse).status()).toBe(200);
+      expect((await searchResponsePromise).status()).toBe(200);
       await expect(searchPage.page).toHaveURL(`/search?q=Acme+Circles+T-Shirt`);
     });
 

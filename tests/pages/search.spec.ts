@@ -1,4 +1,5 @@
 import { test, expect } from "../../pageObjects/pageFixture";
+import { assertNoBrokenLinks } from "../helpers/assertNoBrokenLinks";
 
 test.describe("search page", () => {
   test.beforeEach(async ({ searchPage }) => {
@@ -33,13 +34,6 @@ test.describe("search page", () => {
   });
 
   test("has no broken links", async ({ searchPage }) => {
-    const links = searchPage.page.getByRole("link");
-    for (let link of await links.all()) {
-      const href = await link.getAttribute("href");
-      if (href) {
-        const response = await searchPage.page.request.get(href);
-        expect(response?.status()).toBe(200);
-      }
-    }
+    await assertNoBrokenLinks(searchPage.page);
   });
 });
