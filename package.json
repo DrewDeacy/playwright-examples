@@ -4,6 +4,7 @@
   "description": "NodeJs Playwright boilerplate project",
   "main": "index.js",
   "scripts": {
+    "website": "playwright open https://demo.vercel.store/",
     "format": "prettier --write .",
     "test": "playwright test",
     "test:slowPoke": "playwright test --project=chromium --headed",
